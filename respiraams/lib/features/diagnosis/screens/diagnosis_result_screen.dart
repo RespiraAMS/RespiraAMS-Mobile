@@ -15,6 +15,7 @@ import '../providers/diagnosis_controller.dart';
 import '../providers/diagnosis_flow_provider.dart';
 import '../providers/diagnosis_tab_controller.dart';
 import '../widgets/aware_chip.dart';
+import '../widgets/microbial_result_card.dart';
 import '../widgets/stat_tile_widget.dart';
 
 import '../routes.dart';
@@ -402,7 +403,7 @@ class _SuspectedTab extends StatelessWidget {
           _SectionTitle(l10n.diagnosisMicrobialResultTitle),
           const SizedBox(height: Spacing.control + 4),
           for (final test in result.microbialTestResults) ...[
-            _MicrobialResultCard(test: test),
+            MicrobialResultCard(test: test),
             const SizedBox(height: Spacing.group),
           ],
         ] else if (hasMicrobialSamples) ...[
@@ -412,45 +413,6 @@ class _SuspectedTab extends StatelessWidget {
           AppText(l10n.diagnosisMicrobialEmpty, type: AppTextType.caption),
         ],
       ],
-    );
-  }
-}
-
-class _MicrobialResultCard extends StatelessWidget {
-  const _MicrobialResultCard({required this.test});
-
-  final MicrobialTestResultDto test;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final pathogen = test.pathogen?.name ?? l10n.diagnosisNoData;
-    return AppCard(
-      padding: const EdgeInsets.all(Spacing.control),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _KeyValueRow(
-            label: l10n.diagnosisMicrobialSampleType,
-            value: microbialSampleTypeLabel(test.sampleType, l10n),
-          ),
-          _KeyValueRow(
-            label: l10n.diagnosisMicrobialPathogen,
-            value: pathogen,
-            valueBold: true,
-          ),
-          _KeyValueRow(
-            label: l10n.diagnosisMicrobialMicCategory,
-            value: micCategoryLabel(test.category, l10n),
-          ),
-          _KeyValueRow(
-            label: l10n.diagnosisMicrobialAntibiotics,
-            value: test.antibiotics.isEmpty
-                ? l10n.commonNoData
-                : test.antibiotics.map((a) => a.name).join(', '),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -685,12 +647,10 @@ class _KeyValueRow extends StatelessWidget {
   const _KeyValueRow({
     required this.label,
     required this.value,
-    this.valueBold = false,
   });
 
   final String label;
   final String value;
-  final bool valueBold;
 
   @override
   Widget build(BuildContext context) {
@@ -703,9 +663,7 @@ class _KeyValueRow extends StatelessWidget {
           const SizedBox(height: Spacing.xxxs),
           Text(
             value,
-            style: TypographyTokens.body(context).copyWith(
-              fontWeight: valueBold ? FontWeight.w700 : null,
-            ),
+            style: TypographyTokens.body(context),
           ),
         ],
       ),
