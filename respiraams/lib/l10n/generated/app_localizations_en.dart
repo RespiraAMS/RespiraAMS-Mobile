@@ -1472,6 +1472,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diagnosisMicrobialAntibiotics => 'Susceptible antibiotics';
 
   @override
+  String get diagnosisMicrobialEmpty =>
+      'No antibiogram matched the recorded microbiology samples.';
+
+  @override
   String get diagnosisDiagnosisId => 'Diagnosis ID';
 
   @override

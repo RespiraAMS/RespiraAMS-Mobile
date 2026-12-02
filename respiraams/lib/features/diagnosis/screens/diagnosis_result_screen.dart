@@ -32,6 +32,12 @@ class DiagnosisResultScreen extends ConsumerWidget {
     final tabController = ref.read(diagnosisTabControllerProvider.notifier);
     final l10n = context.l10n;
 
+    // The result only carries the samples that matched an antibiogram; keep
+    // the submitted samples so an empty result can be explained instead of
+    // silently hiding the whole section.
+    final hasMicrobialSamples =
+        ref.watch(diagnosisControllerProvider).microbialSamples.isNotEmpty;
+
     if (result == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
@@ -67,8 +73,10 @@ class DiagnosisResultScreen extends ConsumerWidget {
                       const SizedBox(height: Spacing.section),
                       switch (tab) {
                         DiagnosisTab.result => _ResultTab(result: result),
-                        DiagnosisTab.suspected =>
-                          _SuspectedTab(result: result),
+                        DiagnosisTab.suspected => _SuspectedTab(
+                            result: result,
+                            hasMicrobialSamples: hasMicrobialSamples,
+                          ),
                         DiagnosisTab.evidences =>
                           _EvidencesTab(evidences: result.evidences),
                         DiagnosisTab.protocols =>
@@ -346,9 +354,17 @@ class _ResultTab extends StatelessWidget {
 }
 
 class _SuspectedTab extends StatelessWidget {
-  const _SuspectedTab({required this.result});
+  const _SuspectedTab({
+    required this.result,
+    required this.hasMicrobialSamples,
+  });
 
   final DiagnoseResultDto result;
+
+  /// Whether the doctor submitted microbiology samples. The backend drops the
+  /// samples that have no matching antibiogram, so an empty result still
+  /// deserves an explanation when samples were entered.
+  final bool hasMicrobialSamples;
 
   @override
   Widget build(BuildContext context) {
@@ -389,6 +405,11 @@ class _SuspectedTab extends StatelessWidget {
             _MicrobialResultCard(test: test),
             const SizedBox(height: Spacing.group),
           ],
+        ] else if (hasMicrobialSamples) ...[
+          const SizedBox(height: Spacing.section),
+          _SectionTitle(l10n.diagnosisMicrobialResultTitle),
+          const SizedBox(height: Spacing.control + 4),
+          AppText(l10n.diagnosisMicrobialEmpty, type: AppTextType.caption),
         ],
       ],
     );
@@ -422,11 +443,12 @@ class _MicrobialResultCard extends StatelessWidget {
             label: l10n.diagnosisMicrobialMicCategory,
             value: micCategoryLabel(test.category, l10n),
           ),
-          if (test.antibiotics.isNotEmpty)
-            _KeyValueRow(
-              label: l10n.diagnosisMicrobialAntibiotics,
-              value: test.antibiotics.map((a) => a.name).join(', '),
-            ),
+          _KeyValueRow(
+            label: l10n.diagnosisMicrobialAntibiotics,
+            value: test.antibiotics.isEmpty
+                ? l10n.commonNoData
+                : test.antibiotics.map((a) => a.name).join(', '),
+          ),
         ],
       ),
     );

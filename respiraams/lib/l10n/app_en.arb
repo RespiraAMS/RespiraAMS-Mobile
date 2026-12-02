@@ -550,6 +550,7 @@
   },
   "diagnosisMicrobialResultTitle": "Microbiology result",
   "diagnosisMicrobialAntibiotics": "Susceptible antibiotics",
+  "diagnosisMicrobialEmpty": "No antibiogram matched the recorded microbiology samples.",
   "diagnosisDiagnosisId": "Diagnosis ID",
 
   "infectionSkinSoftTissue": "Skin and soft tissue infection",

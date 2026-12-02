@@ -1448,6 +1448,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get diagnosisMicrobialAntibiotics => 'Kháng sinh nhạy cảm';
 
   @override
+  String get diagnosisMicrobialEmpty =>
+      'Không có kháng sinh đồ phù hợp với mẫu vi sinh đã nhập.';
+
+  @override
   String get diagnosisDiagnosisId => 'Mã chẩn đoán';
 
   @override
