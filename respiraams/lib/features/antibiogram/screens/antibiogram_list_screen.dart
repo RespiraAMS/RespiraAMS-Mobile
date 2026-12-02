@@ -109,7 +109,11 @@ class _AntibiogramListScreenState extends State<AntibiogramListScreen> {
             Expanded(
               child: Consumer<AntibiogramProvider>(
                 builder: (context, provider, child) {
-                  if (provider.errorMessage != null) {
+                  // A failed page with rows already on screen is transient:
+                  // keep the list and surface it as a toast. An empty result
+                  // shows the error inline instead, with retry/refresh.
+                  if (provider.errorMessage != null &&
+                      provider.items.isNotEmpty) {
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       showAppToast(
                         context,
@@ -125,14 +129,30 @@ class _AntibiogramListScreenState extends State<AntibiogramListScreen> {
                     );
                   }
 
-                  if (provider.items.isEmpty) {
+                  if (provider.items.isEmpty &&
+                      provider.errorMessage != null) {
+                    return _ErrorState(
+                      message: provider.errorMessage!.localizedError(l10n),
+                      onRetry: provider.fetchPage,
+                      onRefresh: provider.refresh,
+                    );
+                  }
+
+                  // First frame, before the post-frame fetch starts.
+                  if (provider.items.isEmpty && !provider.hasLoadedOnce) {
                     return Center(
-                      child: AppText(
-                        provider.hasLoadedItems
-                            ? l10n.commonNoResults
-                            : l10n.antibiogramEmpty,
-                        color: c.textSecondary,
-                      ),
+                      child: CircularProgressIndicator(color: c.primary),
+                    );
+                  }
+
+                  if (provider.items.isEmpty) {
+                    return _EmptyState(
+                      // A filter/search that matches nothing is not the same
+                      // as an empty catalogue.
+                      message: provider.hasActiveFilters
+                          ? l10n.commonNoResults
+                          : l10n.antibiogramEmpty,
+                      onRefresh: provider.refresh,
                     );
                   }
 
@@ -433,6 +453,87 @@ class _AntibioticChip extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Empty catalogue / no-match message that can still be pulled to refresh.
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({required this.message, required this.onRefresh});
+
+  final String message;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return _RefreshableMessage(
+      onRefresh: onRefresh,
+      child: AppText(message, color: context.respiraColors.textSecondary),
+    );
+  }
+}
+
+/// Load failure with the specific error and a retry action, instead of the
+/// misleading "no data" message.
+class _ErrorState extends StatelessWidget {
+  const _ErrorState({
+    required this.message,
+    required this.onRetry,
+    required this.onRefresh,
+  });
+
+  final String message;
+  final Future<void> Function() onRetry;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.respiraColors;
+    return _RefreshableMessage(
+      onRefresh: onRefresh,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppText(message, color: c.error),
+          const SizedBox(height: Spacing.control),
+          GestureDetector(
+            onTap: onRetry,
+            child: AppSurface(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.group,
+                vertical: Spacing.inline,
+              ),
+              child: AppText(context.l10n.commonRetry, color: c.primary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Centers [child] while keeping the area scrollable, so pull-to-refresh works
+/// even when there is no list to drag.
+class _RefreshableMessage extends StatelessWidget {
+  const _RefreshableMessage({required this.child, required this.onRefresh});
+
+  final Widget child;
+  final Future<void> Function() onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => RefreshIndicator(
+        color: context.respiraColors.primary,
+        onRefresh: onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Center(child: child),
+          ),
+        ),
       ),
     );
   }
