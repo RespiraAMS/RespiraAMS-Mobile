@@ -658,6 +658,7 @@
   },
   "diagnosisMicrobialResultTitle": "Kết quả vi sinh",
   "diagnosisMicrobialAntibiotics": "Kháng sinh nhạy cảm",
+  "diagnosisMicrobialEmpty": "Không có kháng sinh đồ phù hợp với mẫu vi sinh đã nhập.",
   "diagnosisDiagnosisId": "Mã chẩn đoán",
 
   "infectionSkinSoftTissue": "Nhiễm khuẩn da / mô mềm",

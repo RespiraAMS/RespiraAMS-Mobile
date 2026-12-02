@@ -31,9 +31,17 @@ class AntibiogramProvider extends ChangeNotifier {
 
   MicCategory? get micFilter => _micFilter;
 
-  /// True once at least one page has been loaded (used to distinguish
-  /// "no data" from "no search match").
-  bool get hasLoadedItems => _items.isNotEmpty;
+  bool _hasLoadedOnce = false;
+
+  /// True once a page loaded successfully (even if it was empty). Lets the
+  /// screen tell "not loaded yet" apart from "the catalogue is empty".
+  bool get hasLoadedOnce => _hasLoadedOnce;
+
+  /// Whether a MIC filter or a search term is narrowing the catalogue.
+  ///
+  /// An empty list under an active filter means "no match", not "no data".
+  bool get hasActiveFilters =>
+      _micFilter != null || _searchQuery.trim().isNotEmpty;
 
   /// Items after the client-side search filter.
   List<Antibiogram> get items {
@@ -63,6 +71,7 @@ class AntibiogramProvider extends ChangeNotifier {
       _items.addAll(response.items);
       _hasMore = response.hasNextPage;
       _currentPage++;
+      _hasLoadedOnce = true;
     } catch (e) {
       debugPrint('Failed to load antibiograms: $e');
       _errorMessage = LocalApiError.loadData;
@@ -89,15 +98,13 @@ class AntibiogramProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refresh() async {
-    _reset();
-  }
+  Future<void> refresh() => _reset();
 
-  void _reset() {
+  Future<void> _reset() {
     _items.clear();
     _currentPage = 1;
     _hasMore = true;
     _isLoading = false;
-    fetchPage();
+    return fetchPage();
   }
 }

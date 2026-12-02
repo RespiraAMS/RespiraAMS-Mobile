@@ -2756,6 +2756,12 @@ abstract class AppLocalizations {
   /// **'Kháng sinh nhạy cảm'**
   String get diagnosisMicrobialAntibiotics;
 
+  /// No description provided for @diagnosisMicrobialEmpty.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có kháng sinh đồ phù hợp với mẫu vi sinh đã nhập.'**
+  String get diagnosisMicrobialEmpty;
+
   /// No description provided for @diagnosisDiagnosisId.
   ///
   /// In vi, this message translates to:

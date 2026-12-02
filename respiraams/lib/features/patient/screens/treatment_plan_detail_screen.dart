@@ -8,6 +8,7 @@ import '../../../../design_system/design_system.dart';
 import '../../../../l10n/l10n.dart';
 import '../../diagnosis/models/clinical_dtos.dart';
 import '../../diagnosis/models/diagnosis_labels.dart';
+import '../../diagnosis/widgets/microbial_result_card.dart';
 import '../models/patient_dtos.dart';
 import '../models/patient_labels.dart';
 import '../providers/patient_detail_provider.dart';
@@ -228,6 +229,16 @@ class _PlanView extends ConsumerWidget {
                               _PlainChip(label: pathogen.name),
                           ],
                         ),
+                      ],
+                      if (diagnosis != null &&
+                          diagnosis.microbialTestResults.isNotEmpty) ...[
+                        const SizedBox(height: Spacing.section),
+                        _SectionLabel(l10n.diagnosisMicrobialResultTitle),
+                        const SizedBox(height: Spacing.xxs),
+                        for (final test in diagnosis.microbialTestResults) ...[
+                          MicrobialResultCard(test: test),
+                          const SizedBox(height: Spacing.xxs),
+                        ],
                       ],
                       if ((plan.reasonForMedicineChoice ?? '').trim().isNotEmpty) ...[
                         const SizedBox(height: Spacing.section),
